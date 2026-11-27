@@ -14,11 +14,13 @@ module psram(
   reg [23:0] addr;
   reg [2:0] addr_count;
   reg [2:0] wait_count;
+  reg qpi_inst_count;
   reg [2:0] state, next_state;
-  parameter [2:0] IDLE = 0, REC_INST = 1, REC_ADDR = 2, WAIT = 3, TRANS = 4, WRITE = 5;
+  parameter [2:0] IDLE = 0, REC_INST = 1, REC_ADDR = 2, WAIT = 3, TRANS = 4, WRITE = 5, REC_INST_QPI = 6;
 
   wire inst_ebh = inst==8'heb;
   wire inst_38h = inst==8'h38;
+  wire inst_QPI = inst==8'h35;
 
   reg [7:0] psram_data;
   reg get_data;
@@ -26,11 +28,14 @@ module psram(
   always @(*) begin
 	  case(state)
 		IDLE: begin
-			if(~ce_n) next_state = REC_INST;
+			if(~ce_n) next_state = QPI_mode ? REC_INST_QPI : REC_INST;
 			else next_state = IDLE;
 		end
 		REC_INST: begin
-			if(inst_count == 3'd7) next_state = REC_ADDR;
+			if(inst_count == 3'd7) begin
+				if(inst_QPI) next_state = IDLE;
+				else next_state = REC_ADDR;
+			end
 			else next_state = REC_INST;
 		end
 	    REC_ADDR: begin
@@ -52,6 +57,11 @@ module psram(
 		end
 		TRANS: next_state = TRANS;
 		WRITE: next_state = WRITE;
+		REC_INST_QPI: begin
+			if(qpi_inst_count == 1'b1) next_state = REC_ADDR;
+			else next_state = REC_INST_QPI;
+		end
+
 	
 		default: next_state = IDLE;
 	  endcase
@@ -67,16 +77,25 @@ module psram(
 		inst_count <= 0;
 		addr_count <= 0;
 		wait_count <= 0;
+		qpi_inst_count <= 0;
 	end
 	else begin
 		state <= next_state;
-		if(state == IDLE && next_state == REC_INST)begin
-			inst <= {inst[6:0], dio[0]};
+		if(state == IDLE )begin
+			if(next_state == REC_INST) inst <= {inst[6:0], dio[0]};
+			else if(next_state == REC_INST_QPI) inst <= {inst[3:0], dio};
 		end
 		else if(state == REC_INST) begin
 			if(next_state!=REC_ADDR) inst <= {inst[6:0], dio[0]};
 			inst_count <= inst_count + 3'd1;
 
+			if(next_state == REC_ADDR) begin
+				addr <= {addr[19:0], dio[3:0]};
+			end
+		end
+		else if(state == REC_INST_QPI) begin
+			if(next_state!=REC_ADDR) inst <= {inst[3:0], dio};
+			qpi_inst_count <= ~qpi_inst_count;
 			if(next_state == REC_ADDR) begin
 				addr <= {addr[19:0], dio[3:0]};
 			end
@@ -130,5 +149,9 @@ module psram(
 	  end
   end
 
+  reg QPI_mode;
+  always @(posedge sck) begin
+	 if((inst==8'b00011010) && (dio[0]==1'b1)) QPI_mode <= 1'b1;
+  end
   
 endmodule

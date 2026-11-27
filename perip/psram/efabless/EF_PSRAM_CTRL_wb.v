@@ -39,8 +39,10 @@ module EF_PSRAM_CTRL_wb (
     output  wire [3:0]      douten
 );
 
-    localparam  ST_IDLE = 1'b0,
-                ST_WAIT = 1'b1;
+    localparam  ST_IDLE = 2'd0,
+                ST_WAIT = 2'd1,
+				ST_QPI  = 2'd2;
+
 
     wire        mr_sck;
     wire        mr_ce_n;
@@ -53,6 +55,12 @@ module EF_PSRAM_CTRL_wb (
     wire [3:0]  mw_din;
     wire [3:0]  mw_dout;
     wire        mw_doe;
+
+	wire        qpi_sck;
+    wire        qpi_ce_n;
+    wire [3:0]  qpi_din;
+    wire [3:0]  qpi_dout;
+    wire        qpi_doe;
 
     // PSRAM Reader and Writer wires
     wire        mr_rd;
@@ -67,9 +75,19 @@ module EF_PSRAM_CTRL_wb (
     wire        wb_we           =   we_i & wb_valid;
     wire        wb_re           =   ~we_i & wb_valid;
     //wire[3:0]   wb_byte_sel     =   sel_i & {4{wb_we}};
+	
+	//QPI
+	reg QPI_mode;
+	wire qpi_en, qpi_done;
+	always @(posedge clk_i or posedge rst_i)begin
+		if(rst_i)
+			QPI_mode <= 0;
+		else if(qpi_done)
+			QPI_mode <= 1'b1;
+	end
 
     // The FSM
-    reg         state, nstate;
+    reg [1:0]        state, nstate;
     always @ (posedge clk_i or posedge rst_i)
         if(rst_i)
             state <= ST_IDLE;
@@ -79,9 +97,11 @@ module EF_PSRAM_CTRL_wb (
     always @* begin
         case(state)
             ST_IDLE :
-                if(wb_valid)
+                if(~QPI_mode)
+					nstate = ST_QPI;
+                else if(wb_valid)
                     nstate = ST_WAIT;
-                else
+				else
                     nstate = ST_IDLE;
 
             ST_WAIT :
@@ -89,6 +109,15 @@ module EF_PSRAM_CTRL_wb (
                     nstate = ST_IDLE;
                 else
                     nstate = ST_WAIT;
+
+			ST_QPI :
+				if(qpi_done)
+					nstate = ST_IDLE;
+				else begin
+					nstate = ST_QPI;
+				end
+
+			default : nstate = ST_IDLE;
         endcase
     end
 
@@ -129,6 +158,7 @@ module EF_PSRAM_CTRL_wb (
 
     assign mr_rd    = ( (state==ST_IDLE ) & wb_re );
     assign mw_wr    = ( (state==ST_IDLE ) & wb_we );
+	assign qpi_en   = ( (state==ST_IDLE ) & ~QPI_mode);
 
     PSRAM_READER MR (
         .clk(clk_i),
@@ -161,10 +191,22 @@ module EF_PSRAM_CTRL_wb (
         .douten(mw_doe)
     );
 
-    assign sck  = wb_we ? mw_sck  : mr_sck;
-    assign ce_n = wb_we ? mw_ce_n : mr_ce_n;
-    assign dout = wb_we ? mw_dout : mr_dout;
-    assign douten  = wb_we ? {4{mw_doe}}  : {4{mr_doe}};
+	PSRAM_QPI PSRAM_QPI (
+		.clk(clk_i),
+        .rst_n(~rst_i),
+		.en(qpi_en),
+		.done(qpi_done),
+		.sck(qpi_sck),
+        .ce_n(qpi_ce_n),
+        .din(qpi_din),
+        .dout(qpi_dout),
+        .douten(qpi_doe)
+	);
+
+    assign sck  = QPI_mode ? (wb_we ? mw_sck  : mr_sck)  : qpi_sck ;
+    assign ce_n = QPI_mode ? (wb_we ? mw_ce_n : mr_ce_n) : qpi_ce_n;
+    assign dout = QPI_mode ? (wb_we ? mw_dout : mr_dout) : qpi_dout;
+    assign douten  = QPI_mode ? (wb_we ? {4{mw_doe}}  : {4{mr_doe}}) : {4{qpi_doe}};
 
     assign mw_din = din;
     assign mr_din = din;
