@@ -106,7 +106,7 @@ always @(*) begin
 			if(xip) xip_next_state = CMD_SETUP;
 			else xip_next_state = IDLE;
 			xip_paddr = 32'h10001004;
-			xip_pwdata = {8'b0, in_paddr[23:0]} | 32'h03000000;
+			xip_pwdata = {8'b0, in_paddr[23:2], 2'b0} | 32'h03000000;
 			xip_penable = 1'b0;
 			xip_pwrite = 1'b1;
 			xip_pstrb = 4'b1111;
@@ -115,7 +115,7 @@ always @(*) begin
 		CMD_SETUP: begin
 			xip_next_state = CMD_ACCESS;
 			xip_paddr = 32'h10001004;
-			xip_pwdata = {8'b0, in_paddr[23:0]} | 32'h03000000;
+			xip_pwdata = {8'b0, in_paddr[23:2], 2'b0} | 32'h03000000;
 			xip_penable = 1'b1;
 			xip_pwrite = 1'b1;
 			xip_pstrb = 4'b1111;
@@ -125,7 +125,7 @@ always @(*) begin
 			if(spi_pready) xip_next_state = DIVIDER_IDLE;
 			else xip_next_state = CMD_ACCESS;
 			xip_paddr = 32'h10001004;
-			xip_pwdata = {8'b0, in_paddr[23:0]} | 32'h03000000;
+			xip_pwdata = {8'b0, in_paddr[23:2], 2'b0} | 32'h03000000;
 			xip_penable = 1'b1;
 			xip_pwrite = 1'b1;
 			xip_pstrb = 4'b1111;
@@ -349,7 +349,7 @@ always @(*) begin
 		default: begin
 			xip_next_state = IDLE;
 			xip_paddr = 32'h10001004;
-			xip_pwdata = {8'b0, in_paddr[23:0]} | 32'h03000000;
+			xip_pwdata = {8'b0, in_paddr[23:2], 2'b0} | 32'h03000000;
 			xip_penable = 1'b0;
 			xip_pwrite = 1'b1;
 			xip_pstrb = 4'b1111;
