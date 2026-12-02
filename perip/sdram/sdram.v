@@ -1,10 +1,12 @@
 import "DPI-C" function shortint unsigned sdram_read(
+	input byte unsigned chip_id,
     input byte unsigned bank,
     input shortint unsigned row,
     input shortint unsigned column
 );
 
 import "DPI-C" function void sdram_write(
+	input byte unsigned chip_id,
     input byte unsigned bank,
     input shortint unsigned row,
     input shortint unsigned column,
@@ -13,7 +15,9 @@ import "DPI-C" function void sdram_write(
 );
 
 
-module sdram(
+module sdram #(
+	parameter byte unsigned CHIP_ID = 0
+)(
   input        clk,
   input        cke,
   input        cs,
@@ -37,7 +41,10 @@ module sdram(
   	case(state)
 		IDLE: begin
 			if(cmd_read) nstate = READ;
-			else if(cmd_write) nstate = WRITE;
+			else if(cmd_write) begin
+				if(Burst_lenth == 1) nstate = IDLE;
+				else nstate = WRITE;
+			end
 			else nstate = IDLE;
 		end
 		READ: begin
@@ -123,7 +130,7 @@ module sdram(
   always @(posedge clk) begin
 	  if(cke) begin
 		if((read_counter<=Burst_lenth) && (read_counter>0)) begin
-		    read_data <= sdram_read({6'b0, bank_addr}, {3'b0, row_addr[bank_addr][12:0]}, {7'b0, column_addr[8:0]});
+		    read_data <= sdram_read(CHIP_ID, {6'b0, bank_addr}, {3'b0, row_addr[bank_addr][12:0]}, {7'b0, column_addr[8:0]});
 		end
 	  end
   end
@@ -135,10 +142,10 @@ module sdram(
   always @(posedge clk) begin
 	  if(cke) begin
 		  if(cmd_write) begin
-			sdram_write({6'b0, ba}, {3'b0, row_addr[ba][12:0]}, {7'b0, a[8:0]}, dq, {6'b0, dqm});
+			sdram_write(CHIP_ID, {6'b0, ba}, {3'b0, row_addr[ba][12:0]}, {7'b0, a[8:0]}, dq, {6'b0, dqm});
 		  end
 		  else if(state==WRITE) begin
-			sdram_write({6'b0, bank_addr}, {3'b0, row_addr[bank_addr][12:0]}, {7'b0, column_addr[8:0]}, dq, {6'b0, dqm});
+			sdram_write(CHIP_ID, {6'b0, bank_addr}, {3'b0, row_addr[bank_addr][12:0]}, {7'b0, column_addr[8:0]}, dq, {6'b0, dqm});
 		  end
 
 	  end
