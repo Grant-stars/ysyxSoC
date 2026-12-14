@@ -92,31 +92,22 @@ assign in_pslverr = xip ? 1'b0 : spi_pslverr;
 
 reg [4:0] xip_state;
 reg [4:0] xip_next_state;
-parameter [4:0] IDLE = 0, CMD_SETUP = 1, CMD_ACCESS = 2, DIVIDER_IDLE = 3, DIVIDER_SETUP = 4, DIVIDER_ACCESS = 5,
-				SS_IDLE = 6, SS_SETUP = 7, SS_ACCESS = 8, CTRL_IDLE = 9, CTRL_SETUP = 10, CTRL_ACCESS = 11,
-				BUSY_IDLE = 12, BUSY_SETUP = 13, BUSY_ACCESS = 14, WAIT_IDLE = 15, WAIT_SETUP = 16, WAIT_ACCESS = 17,
-				READ_IDLE = 18, READ_SETUP = 19, READ_ACCESS = 20,
-				CLEAR_IDLE = 21, CLEAR_SETUP = 22, CLEAR_ACCESS = 23, READY = 24;
+parameter [4:0] IDLE = 0, CMD_ACCESS = 1, DIVIDER_IDLE = 2, DIVIDER_ACCESS = 3,
+				SS_IDLE = 4, SS_ACCESS = 5, CTRL_IDLE = 6, CTRL_ACCESS = 7,
+				BUSY_IDLE = 8,BUSY_ACCESS = 9, WAIT_IDLE = 10, WAIT_ACCESS = 11,
+				READ_IDLE = 12, READ_ACCESS = 13,
+				CLEAR_IDLE = 14, CLEAR_ACCESS = 15, READY = 16;
 
 
 always @(*) begin
 	case(xip_state)
 		//cmd
 		IDLE: begin
-			if(xip) xip_next_state = CMD_SETUP;
+			if(xip) xip_next_state = CMD_ACCESS;
 			else xip_next_state = IDLE;
 			xip_paddr = 32'h10001004;
 			xip_pwdata = {8'b0, in_paddr[23:2], 2'b0} | 32'h03000000;
 			xip_penable = 1'b0;
-			xip_pwrite = 1'b1;
-			xip_pstrb = 4'b1111;
-		end
-        
-		CMD_SETUP: begin
-			xip_next_state = CMD_ACCESS;
-			xip_paddr = 32'h10001004;
-			xip_pwdata = {8'b0, in_paddr[23:2], 2'b0} | 32'h03000000;
-			xip_penable = 1'b1;
 			xip_pwrite = 1'b1;
 			xip_pstrb = 4'b1111;
 		end
@@ -133,19 +124,10 @@ always @(*) begin
 	
 		//divider
 		DIVIDER_IDLE: begin
-			xip_next_state = DIVIDER_SETUP;
-			xip_paddr = 32'h10001014;
-			xip_pwdata = 0;
-			xip_penable = 1'b0;
-			xip_pwrite = 1'b1;
-			xip_pstrb = 4'b1111;
-		end
-
-		DIVIDER_SETUP: begin
 			xip_next_state = DIVIDER_ACCESS;
 			xip_paddr = 32'h10001014;
 			xip_pwdata = 0;
-			xip_penable = 1'b1;
+			xip_penable = 1'b0;
 			xip_pwrite = 1'b1;
 			xip_pstrb = 4'b1111;
 		end
@@ -162,19 +144,10 @@ always @(*) begin
 
 		//ss
 		SS_IDLE: begin
-			xip_next_state = SS_SETUP;
-			xip_paddr = 32'h10001018;
-			xip_pwdata = 32'd1;
-			xip_penable = 1'b0;
-			xip_pwrite = 1'b1;
-			xip_pstrb = 4'b1111;
-		end
-
-		SS_SETUP: begin
 			xip_next_state = SS_ACCESS;
 			xip_paddr = 32'h10001018;
 			xip_pwdata = 32'd1;
-			xip_penable = 1'b1;
+			xip_penable = 1'b0;
 			xip_pwrite = 1'b1;
 			xip_pstrb = 4'b1111;
 		end
@@ -191,19 +164,10 @@ always @(*) begin
 
 		//ctrl
 		CTRL_IDLE: begin
-			xip_next_state = CTRL_SETUP;
-			xip_paddr = 32'h10001010;
-			xip_pwdata = {18'b0, 1'b0, 1'b0, 1'b0, 1'b1, 1'b0, 1'b0, 1'b0, 7'h40};
-			xip_penable = 1'b0;
-			xip_pwrite = 1'b1;
-			xip_pstrb = 4'b1111;
-		end
-
-		CTRL_SETUP: begin
 			xip_next_state = CTRL_ACCESS;
 			xip_paddr = 32'h10001010;
 			xip_pwdata = {18'b0, 1'b0, 1'b0, 1'b0, 1'b1, 1'b0, 1'b0, 1'b0, 7'h40};
-			xip_penable = 1'b1;
+			xip_penable = 1'b0;
 			xip_pwrite = 1'b1;
 			xip_pstrb = 4'b1111;
 		end
@@ -220,19 +184,10 @@ always @(*) begin
 
 		//busy
 		BUSY_IDLE: begin
-			xip_next_state = BUSY_SETUP;
-			xip_paddr = 32'h10001010;
-			xip_pwdata = {18'b0, 1'b0, 1'b0, 1'b0, 1'b1, 1'b0, 1'b1, 1'b0, 7'h40};
-			xip_penable = 1'b0;
-			xip_pwrite = 1'b1;
-			xip_pstrb = 4'b1111;
-		end
-
-		BUSY_SETUP: begin
 			xip_next_state = BUSY_ACCESS;
 			xip_paddr = 32'h10001010;
 			xip_pwdata = {18'b0, 1'b0, 1'b0, 1'b0, 1'b1, 1'b0, 1'b1, 1'b0, 7'h40};
-			xip_penable = 1'b1;
+			xip_penable = 1'b0;
 			xip_pwrite = 1'b1;
 			xip_pstrb = 4'b1111;
 		end
@@ -249,19 +204,10 @@ always @(*) begin
 
 		//wait
 		WAIT_IDLE: begin
-			xip_next_state = WAIT_SETUP;
-			xip_paddr = 32'h10001010;
-			xip_pwdata = 0;
-			xip_penable = 1'b0;
-			xip_pwrite = 1'b0;
-			xip_pstrb = 0;
-		end
-
-		WAIT_SETUP: begin
 			xip_next_state = WAIT_ACCESS;
 			xip_paddr = 32'h10001010;
 			xip_pwdata = 0;
-			xip_penable = 1'b1;
+			xip_penable = 1'b0;
 			xip_pwrite = 1'b0;
 			xip_pstrb = 0;
 		end
@@ -282,19 +228,10 @@ always @(*) begin
 		end
 
 		READ_IDLE: begin
-			xip_next_state = READ_SETUP;
-			xip_paddr = 32'h10001000;
-			xip_pwdata = 0;
-			xip_penable = 1'b0;
-			xip_pwrite = 1'b0;
-			xip_pstrb = 0;
-		end
-
-		READ_SETUP: begin
 			xip_next_state = READ_ACCESS;
 			xip_paddr = 32'h10001000;
 			xip_pwdata = 0;
-			xip_penable = 1'b1;
+			xip_penable = 1'b0;
 			xip_pwrite = 1'b0;
 			xip_pstrb = 0;
 		end
@@ -310,19 +247,10 @@ always @(*) begin
 		end
 
 		CLEAR_IDLE: begin
-			xip_next_state = CLEAR_SETUP;
-			xip_paddr = 32'h10001018;
-			xip_pwdata = 32'd0;
-			xip_penable = 1'b0;
-			xip_pwrite = 1'b1;
-			xip_pstrb = 4'b1111;
-		end
-
-		CLEAR_SETUP: begin
 			xip_next_state = CLEAR_ACCESS;
 			xip_paddr = 32'h10001018;
 			xip_pwdata = 32'd0;
-			xip_penable = 1'b1;
+			xip_penable = 1'b0;
 			xip_pwrite = 1'b1;
 			xip_pstrb = 4'b1111;
 		end
