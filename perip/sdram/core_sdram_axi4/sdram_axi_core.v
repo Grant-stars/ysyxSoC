@@ -51,7 +51,7 @@ module sdram_axi_core
     ,output [ 31:0]  inport_read_data_o
     ,output          sdram_clk_o
     ,output          sdram_cke_o
-    ,output          sdram_cs_o
+    ,output [1:0]    sdram_cs_o
     ,output          sdram_ras_o
     ,output          sdram_cas_o
     ,output          sdram_we_o
@@ -169,7 +169,7 @@ wire [SDRAM_DATA_W-1:0] sdram_data_in_w;
 reg                    refresh_q;
 
 reg [SDRAM_BANKS-1:0]  row_open_q;
-reg [SDRAM_ROW_W-1:0]  active_row_q[0:SDRAM_BANKS-1];
+reg [SDRAM_ROW_W-1:0]  active_row_q[0:1][0:SDRAM_BANKS-1]; //There should be two active_row_q array when performing word expansion
 
 reg  [STATE_W-1:0]     state_q;
 reg  [STATE_W-1:0]     next_state_r;
@@ -221,7 +221,7 @@ begin
         else if (ram_req_w)
         begin
             // Open row hit
-            if (row_open_q[addr_bank_w] && addr_row_w == active_row_q[addr_bank_w])
+            if (row_open_q[addr_bank_w] && addr_row_w == active_row_q[inport_addr_i[26]][addr_bank_w])
             begin
                 if (!ram_rd_w)
                     next_state_r = STATE_WRITE0;
@@ -276,7 +276,7 @@ begin
         if (!refresh_q && ram_req_w && ram_rd_w)
         begin
             // Open row hit
-            if (row_open_q[addr_bank_w] && addr_row_w == active_row_q[addr_bank_w])
+            if (row_open_q[addr_bank_w] && addr_row_w == active_row_q[inport_addr_i[26]][addr_bank_w])
                 next_state_r = STATE_READ;
         end
     end
@@ -298,7 +298,7 @@ begin
         if (!refresh_q && ram_req_w && (ram_wr_w != 4'b0))
         begin
             // Open row hit
-            if (row_open_q[addr_bank_w] && addr_row_w == active_row_q[addr_bank_w])
+            if (row_open_q[addr_bank_w] && addr_row_w == active_row_q[inport_addr_i[26]][addr_bank_w])
                 next_state_r = STATE_WRITE0;
         end
     end
@@ -365,7 +365,7 @@ begin
         if (!refresh_q && ram_req_w && ram_rd_w)
         begin
             // Open row hit
-            if (row_open_q[addr_bank_w] && addr_row_w == active_row_q[addr_bank_w])
+            if (row_open_q[addr_bank_w] && addr_row_w == active_row_q[inport_addr_i[26]][addr_bank_w])
                 delay_r = 4'd0;
         end
     end
@@ -497,7 +497,8 @@ begin
     //dqm_buffer_q    <= {SDRAM_DQM_W{1'b0}};
 
     for (idx=0;idx<SDRAM_BANKS;idx=idx+1)
-        active_row_q[idx] <= {SDRAM_ROW_W{1'b0}};
+        active_row_q[0][idx] <= {SDRAM_ROW_W{1'b0}};
+        active_row_q[1][idx] <= {SDRAM_ROW_W{1'b0}};
 
     row_open_q      <= {SDRAM_BANKS{1'b0}};
 end
@@ -562,7 +563,7 @@ begin
         addr_q        <= addr_row_w;
         bank_q        <= addr_bank_w;
 
-        active_row_q[addr_bank_w]  <= addr_row_w;
+        active_row_q[inport_addr_i[26]][addr_bank_w]  <= addr_row_w;
         row_open_q[addr_bank_w]    <= 1'b1;
     end
     //-----------------------------------------
@@ -716,7 +717,8 @@ assign sdram_data_output_o   =  data_q;
 assign sdram_data_in_w       = sdram_data_input_i;
 
 assign sdram_cke_o  = cke_q;
-assign sdram_cs_o   = command_q[3];
+assign sdram_cs_o   = (command_q == CMD_LOAD_MODE) ? {2{command_q[3]}} :
+									inport_addr_i[26] ? {command_q[3], 1'b1} : {1'b1, command_q[3]};
 assign sdram_ras_o  = command_q[2];
 assign sdram_cas_o  = command_q[1];
 assign sdram_we_o   = command_q[0];
