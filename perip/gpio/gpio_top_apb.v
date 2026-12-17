@@ -27,37 +27,6 @@ module gpio_top_apb(
 reg [15:0] led_reg;
 reg [31:0] seg_reg;
 
-/*
-localparam  IDLE = 0, SETUP = 2'b01, READY = 2'b10;
-reg state, next_state;
-
-
-
-always @(*)begin
-	case(state)
-		IDLE: begin
-			if(psel) next_state = SETUP;
-			else next_state = IDLE;
-		end
-
-		SETUP: begin
-			next_state = READY;
-		end
-
-		READY: begin
-			next_state = IDLE;
-		end
-	endcase
-end
-
-always @(posedge clock) begin
-	if(reset) state <= IDLE;
-	else state <= next_state;
-	
-end
-*/
-
-
 wire new_req = in_psel & (!in_penable);
 
 wire write_led = (in_paddr[3:0] == 4'h0);
