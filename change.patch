@@ -1,0 +1,132 @@
+--- ./build/ysyxSoCFull.v	2026-12-18 08:37:01.300495961 +0800
++++ ../tmp/ysyxSoCFull_word_expansion.v	2026-12-18 08:35:19.382214960 +0800
+@@ -2042,14 +2042,14 @@
+   output [31:0] auto_in_prdata,	// home/grant/Projects/PA/ysyx-workbench/ysyxSoC/rocket-chip/dependencies/diplomacy/diplomacy/src/diplomacy/lazymodule/LazyModuleImp.scala:100:25
+   output        sdram_bundle_clk,	// home/grant/Projects/PA/ysyx-workbench/ysyxSoC/src/device/SDRAM.scala:89:26
+                 sdram_bundle_cke,	// home/grant/Projects/PA/ysyx-workbench/ysyxSoC/src/device/SDRAM.scala:89:26
+-                sdram_bundle_cs,	// home/grant/Projects/PA/ysyx-workbench/ysyxSoC/src/device/SDRAM.scala:89:26
+-                sdram_bundle_ras,	// home/grant/Projects/PA/ysyx-workbench/ysyxSoC/src/device/SDRAM.scala:89:26
++  output [1:0]  sdram_bundle_cs,	// home/grant/Projects/PA/ysyx-workbench/ysyxSoC/src/device/SDRAM.scala:89:26
++  output        sdram_bundle_ras,	// home/grant/Projects/PA/ysyx-workbench/ysyxSoC/src/device/SDRAM.scala:89:26
+                 sdram_bundle_cas,	// home/grant/Projects/PA/ysyx-workbench/ysyxSoC/src/device/SDRAM.scala:89:26
+                 sdram_bundle_we,	// home/grant/Projects/PA/ysyx-workbench/ysyxSoC/src/device/SDRAM.scala:89:26
+   output [12:0] sdram_bundle_a,	// home/grant/Projects/PA/ysyx-workbench/ysyxSoC/src/device/SDRAM.scala:89:26
+   output [1:0]  sdram_bundle_ba,	// home/grant/Projects/PA/ysyx-workbench/ysyxSoC/src/device/SDRAM.scala:89:26
+-                sdram_bundle_dqm,	// home/grant/Projects/PA/ysyx-workbench/ysyxSoC/src/device/SDRAM.scala:89:26
+-  inout  [15:0] sdram_bundle_dq	// home/grant/Projects/PA/ysyx-workbench/ysyxSoC/src/device/SDRAM.scala:89:26
++  output [3:0]  sdram_bundle_dqm,	// home/grant/Projects/PA/ysyx-workbench/ysyxSoC/src/device/SDRAM.scala:89:26
++  inout  [31:0] sdram_bundle_dq	// home/grant/Projects/PA/ysyx-workbench/ysyxSoC/src/device/SDRAM.scala:89:26
+ );
+ 
+   sdram_top_apb msdram (	// home/grant/Projects/PA/ysyx-workbench/ysyxSoC/src/device/SDRAM.scala:91:24
+@@ -4237,14 +4237,14 @@
+   inout  [3:0]  psram_dio,	// home/grant/Projects/PA/ysyx-workbench/ysyxSoC/src/SoC.scala:88:19
+   output        sdram_clk,	// home/grant/Projects/PA/ysyx-workbench/ysyxSoC/src/SoC.scala:89:19
+                 sdram_cke,	// home/grant/Projects/PA/ysyx-workbench/ysyxSoC/src/SoC.scala:89:19
+-                sdram_cs,	// home/grant/Projects/PA/ysyx-workbench/ysyxSoC/src/SoC.scala:89:19
+-                sdram_ras,	// home/grant/Projects/PA/ysyx-workbench/ysyxSoC/src/SoC.scala:89:19
++  output [1:0]  sdram_cs,	// home/grant/Projects/PA/ysyx-workbench/ysyxSoC/src/SoC.scala:89:19
++  output        sdram_ras,	// home/grant/Projects/PA/ysyx-workbench/ysyxSoC/src/SoC.scala:89:19
+                 sdram_cas,	// home/grant/Projects/PA/ysyx-workbench/ysyxSoC/src/SoC.scala:89:19
+                 sdram_we,	// home/grant/Projects/PA/ysyx-workbench/ysyxSoC/src/SoC.scala:89:19
+   output [12:0] sdram_a,	// home/grant/Projects/PA/ysyx-workbench/ysyxSoC/src/SoC.scala:89:19
+   output [1:0]  sdram_ba,	// home/grant/Projects/PA/ysyx-workbench/ysyxSoC/src/SoC.scala:89:19
+-                sdram_dqm,	// home/grant/Projects/PA/ysyx-workbench/ysyxSoC/src/SoC.scala:89:19
+-  inout  [15:0] sdram_dq,	// home/grant/Projects/PA/ysyx-workbench/ysyxSoC/src/SoC.scala:89:19
++  output [3:0]  sdram_dqm,	// home/grant/Projects/PA/ysyx-workbench/ysyxSoC/src/SoC.scala:89:19
++  inout  [31:0] sdram_dq,	// home/grant/Projects/PA/ysyx-workbench/ysyxSoC/src/SoC.scala:89:19
+   output [15:0] gpio_out,	// home/grant/Projects/PA/ysyx-workbench/ysyxSoC/src/SoC.scala:90:18
+   input  [15:0] gpio_in,	// home/grant/Projects/PA/ysyx-workbench/ysyxSoC/src/SoC.scala:90:18
+   output [7:0]  gpio_seg_0,	// home/grant/Projects/PA/ysyx-workbench/ysyxSoC/src/SoC.scala:90:18
+@@ -4820,7 +4820,7 @@
+     .auto_master_out_rresp   (_axi4xbar_auto_anon_in_rresp),	// home/grant/Projects/PA/ysyx-workbench/ysyxSoC/rocket-chip/src/main/scala/amba/axi4/Xbar.scala:241:30
+     .auto_master_out_rlast   (_axi4xbar_auto_anon_in_rlast)	// home/grant/Projects/PA/ysyx-workbench/ysyxSoC/rocket-chip/src/main/scala/amba/axi4/Xbar.scala:241:30
+   );	// home/grant/Projects/PA/ysyx-workbench/ysyxSoC/src/SoC.scala:30:23
+-  APBUart16550 luart (	// home/grant/Projects/PA/ysyx-workbench/ysyxSoC/src/SoC.scala:34:25
++   APBUart16550 luart (	// home/grant/Projects/PA/ysyx-workbench/ysyxSoC/src/SoC.scala:34:25
+     .clock           (clock),
+     .reset           (reset),
+     .auto_in_psel    (_apbxbar_auto_anon_out_1_psel),	// home/grant/Projects/PA/ysyx-workbench/ysyxSoC/src/SoC.scala:29:27
+@@ -5279,15 +5279,15 @@
+   wire        _asic_psram_ce_n;	// home/grant/Projects/PA/ysyx-workbench/ysyxSoC/src/SoC.scala:107:24
+   wire        _asic_sdram_clk;	// home/grant/Projects/PA/ysyx-workbench/ysyxSoC/src/SoC.scala:107:24
+   wire        _asic_sdram_cke;	// home/grant/Projects/PA/ysyx-workbench/ysyxSoC/src/SoC.scala:107:24
+-  wire        _asic_sdram_cs;	// home/grant/Projects/PA/ysyx-workbench/ysyxSoC/src/SoC.scala:107:24
++  wire [1:0]  _asic_sdram_cs;	// home/grant/Projects/PA/ysyx-workbench/ysyxSoC/src/SoC.scala:107:24
+   wire        _asic_sdram_ras;	// home/grant/Projects/PA/ysyx-workbench/ysyxSoC/src/SoC.scala:107:24
+   wire        _asic_sdram_cas;	// home/grant/Projects/PA/ysyx-workbench/ysyxSoC/src/SoC.scala:107:24
+   wire        _asic_sdram_we;	// home/grant/Projects/PA/ysyx-workbench/ysyxSoC/src/SoC.scala:107:24
+   wire [12:0] _asic_sdram_a;	// home/grant/Projects/PA/ysyx-workbench/ysyxSoC/src/SoC.scala:107:24
+   wire [1:0]  _asic_sdram_ba;	// home/grant/Projects/PA/ysyx-workbench/ysyxSoC/src/SoC.scala:107:24
+-  wire [1:0]  _asic_sdram_dqm;	// home/grant/Projects/PA/ysyx-workbench/ysyxSoC/src/SoC.scala:107:24
++  wire [3:0]  _asic_sdram_dqm;	// home/grant/Projects/PA/ysyx-workbench/ysyxSoC/src/SoC.scala:107:24
+   wire [3:0]  _dio_wire;	// home/grant/Projects/PA/ysyx-workbench/ysyxSoC/src/SoC.scala:143:23
+-  wire [15:0] _dq_wire;	// home/grant/Projects/PA/ysyx-workbench/ysyxSoC/src/SoC.scala:145:23
++  wire [31:0] _dq_wire;	// home/grant/Projects/PA/ysyx-workbench/ysyxSoC/src/SoC.scala:145:23
+   ysyxSoCASIC asic (	// home/grant/Projects/PA/ysyx-workbench/ysyxSoC/src/SoC.scala:107:24
+     .clock      (clock),
+     .reset      (reset),
+@@ -5346,18 +5346,59 @@
+     .ce_n (_asic_psram_ce_n),	// home/grant/Projects/PA/ysyx-workbench/ysyxSoC/src/SoC.scala:107:24
+     .dio  (_dio_wire)
+   );	// home/grant/Projects/PA/ysyx-workbench/ysyxSoC/src/SoC.scala:143:23
+-  sdram sdram (	// home/grant/Projects/PA/ysyx-workbench/ysyxSoC/src/SoC.scala:145:23
++  sdram #(.CHIP_ID(8'd0)) sdram0 (	// home/grant/Projects/PA/ysyx-workbench/ysyxSoC/src/SoC.scala:145:23
+     .clk (_asic_sdram_clk),	// home/grant/Projects/PA/ysyx-workbench/ysyxSoC/src/SoC.scala:107:24
+     .cke (_asic_sdram_cke),	// home/grant/Projects/PA/ysyx-workbench/ysyxSoC/src/SoC.scala:107:24
+-    .cs  (_asic_sdram_cs),	// home/grant/Projects/PA/ysyx-workbench/ysyxSoC/src/SoC.scala:107:24
++    .cs  (_asic_sdram_cs[0]),	// home/grant/Projects/PA/ysyx-workbench/ysyxSoC/src/SoC.scala:107:24
+     .ras (_asic_sdram_ras),	// home/grant/Projects/PA/ysyx-workbench/ysyxSoC/src/SoC.scala:107:24
+     .cas (_asic_sdram_cas),	// home/grant/Projects/PA/ysyx-workbench/ysyxSoC/src/SoC.scala:107:24
+     .we  (_asic_sdram_we),	// home/grant/Projects/PA/ysyx-workbench/ysyxSoC/src/SoC.scala:107:24
+     .a   (_asic_sdram_a),	// home/grant/Projects/PA/ysyx-workbench/ysyxSoC/src/SoC.scala:107:24
+     .ba  (_asic_sdram_ba),	// home/grant/Projects/PA/ysyx-workbench/ysyxSoC/src/SoC.scala:107:24
+-    .dqm (_asic_sdram_dqm),	// home/grant/Projects/PA/ysyx-workbench/ysyxSoC/src/SoC.scala:107:24
+-    .dq  (_dq_wire)
++    .dqm (_asic_sdram_dqm[1:0]),	// home/grant/Projects/PA/ysyx-workbench/ysyxSoC/src/SoC.scala:107:24
++    .dq  (_dq_wire[15:0])
+   );	// home/grant/Projects/PA/ysyx-workbench/ysyxSoC/src/SoC.scala:145:23
++  sdram #(.CHIP_ID(8'd1)) sdram1 (
++    .clk (_asic_sdram_clk),
++    .cke (_asic_sdram_cke),
++    .cs  (_asic_sdram_cs[0]),
++    .ras (_asic_sdram_ras),
++    .cas (_asic_sdram_cas),
++    .we  (_asic_sdram_we),
++    .a   (_asic_sdram_a),
++    .ba  (_asic_sdram_ba),
++    .dqm (_asic_sdram_dqm[3:2]),
++    .dq  (_dq_wire[31:16])
++  );
++  
++  //word expansion
++  sdram #(.CHIP_ID(8'd2)) sdram2 (	// home/grant/Projects/PA/ysyx-workbench/ysyxSoC/src/SoC.scala:145:23
++    .clk (_asic_sdram_clk),	// home/grant/Projects/PA/ysyx-workbench/ysyxSoC/src/SoC.scala:107:24
++    .cke (_asic_sdram_cke),	// home/grant/Projects/PA/ysyx-workbench/ysyxSoC/src/SoC.scala:107:24
++    .cs  (_asic_sdram_cs[1]),	// home/grant/Projects/PA/ysyx-workbench/ysyxSoC/src/SoC.scala:107:24
++    .ras (_asic_sdram_ras),	// home/grant/Projects/PA/ysyx-workbench/ysyxSoC/src/SoC.scala:107:24
++    .cas (_asic_sdram_cas),	// home/grant/Projects/PA/ysyx-workbench/ysyxSoC/src/SoC.scala:107:24
++    .we  (_asic_sdram_we),	// home/grant/Projects/PA/ysyx-workbench/ysyxSoC/src/SoC.scala:107:24
++    .a   (_asic_sdram_a),	// home/grant/Projects/PA/ysyx-workbench/ysyxSoC/src/SoC.scala:107:24
++    .ba  (_asic_sdram_ba),	// home/grant/Projects/PA/ysyx-workbench/ysyxSoC/src/SoC.scala:107:24
++    .dqm (_asic_sdram_dqm[1:0]),	// home/grant/Projects/PA/ysyx-workbench/ysyxSoC/src/SoC.scala:107:24
++    .dq  (_dq_wire[15:0])
++  );	// home/grant/Projects/PA/ysyx-workbench/ysyxSoC/src/SoC.scala:145:23
++  sdram #(.CHIP_ID(8'd3)) sdram3 (
++    .clk (_asic_sdram_clk),
++    .cke (_asic_sdram_cke),
++    .cs  (_asic_sdram_cs[1]),
++    .ras (_asic_sdram_ras),
++    .cas (_asic_sdram_cas),
++    .we  (_asic_sdram_we),
++    .a   (_asic_sdram_a),
++    .ba  (_asic_sdram_ba),
++    .dqm (_asic_sdram_dqm[3:2]),
++    .dq  (_dq_wire[31:16])
++  );
++
++
++
+ endmodule
+ 
+ module ysyxSoCTop(	// home/grant/Projects/PA/ysyx-workbench/ysyxSoC/src/Top.scala:13:7

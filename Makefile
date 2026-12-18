@@ -15,6 +15,8 @@ $(V_FILE_FINAL): $(SCALA_FILES)
 	mv $(V_FILE_GEN) $@
 	sed -i -e 's/_\(aw\|ar\|w\|r\|b\)_\(\|bits_\)/_\1/g' $@
 	sed -i '/firrtl_black_box_resource_files.f/, $$d' $@
+	sed -i 's/ysyx_00000000 cpu/ysyx_26070215 cpu/g' $@
+	patch  ./build/ysyxSoCFull.v change.patch
 
 verilog: $(V_FILE_FINAL)
 
